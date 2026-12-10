@@ -32,6 +32,14 @@ const PromptsFolder = () => {
   };
 
   const handleDeleteFolder = (nameToDelete) => {
+    const target = folders.find((fld) => fld.name === nameToDelete);
+    const count = target ? target.prompts.length : 0;
+    const message =
+      count > 0
+        ? `¿Eliminar la carpeta "${nameToDelete}" y sus ${count} prompts?`
+        : `¿Eliminar la carpeta "${nameToDelete}"?`;
+    if (!window.confirm(message)) return;
+
     if (deleteFolder(nameToDelete)) {
       refreshFolders();
     }
@@ -79,6 +87,7 @@ const PromptsFolder = () => {
       </section>
 
       <PromptList
+        key={selectedFolder}
         folderName={selectedFolder}
         onPromptsChange={refreshFolders}
       />

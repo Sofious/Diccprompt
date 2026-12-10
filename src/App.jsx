@@ -6,8 +6,9 @@ import Router from "./Router"
 
 function App() {
   loadFromLocalStorage();
+  const basename = import.meta.env.BASE_URL.replace(/\/$/, "") || "/";
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={basename}>
       <Router />
     </BrowserRouter>
   )

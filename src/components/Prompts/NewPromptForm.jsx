@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   getFolders,
   savePromptToFolder,
@@ -16,28 +16,9 @@ const NewPromptForm = ({
   const [folder, setFolder] = useState(
     selectedFolder || (folders[0] ? folders[0].name : "")
   );
-  const [alias, setAlias] = useState("");
-  const [prompt, setPrompt] = useState("");
+  const [alias, setAlias] = useState(editingPrompt?.alias || "");
+  const [prompt, setPrompt] = useState(editingPrompt?.prompt || "");
   const [feedback, setFeedback] = useState("");
-
-  useEffect(() => {
-    if (selectedFolder) {
-      setFolder(selectedFolder);
-    } else if (!folder && folders.length > 0) {
-      setFolder(folders[0].name);
-    }
-  }, [selectedFolder, folders, folder]);
-
-  useEffect(() => {
-    if (editingPrompt) {
-      setAlias(editingPrompt.alias || "");
-      setPrompt(editingPrompt.prompt || "");
-      setFeedback("");
-    } else {
-      setAlias("");
-      setPrompt("");
-    }
-  }, [editingPrompt]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -53,17 +34,14 @@ const NewPromptForm = ({
       return;
     }
 
-    let ok = false;
     if (editingPrompt) {
-      ok = updatePromptInFolder(folder, editingPrompt.alias, alias, prompt);
-      if (!ok) {
+      if (!updatePromptInFolder(folder, editingPrompt.alias, alias, prompt)) {
         setFeedback("No se pudo actualizar (verifica que el alias no esté repetido).");
         return;
       }
       setFeedback("Prompt actualizado correctamente.");
     } else {
-      ok = savePromptToFolder(folder, alias, prompt);
-      if (!ok) {
+      if (!savePromptToFolder(folder, alias, prompt)) {
         setFeedback("No se pudo guardar el prompt.");
         return;
       }

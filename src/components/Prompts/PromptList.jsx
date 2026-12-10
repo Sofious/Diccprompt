@@ -10,6 +10,7 @@ const PromptList = ({ folderName, onPromptsChange }) => {
   const [prompts, setPrompts] = useState(() => getPromptsFromFolder(folderName));
   const [editingPrompt, setEditingPrompt] = useState(null);
   const [copiedAlias, setCopiedAlias] = useState("");
+  const [status, setStatus] = useState("");
 
   const refreshPrompts = () => {
     setPrompts(getPromptsFromFolder(folderName));
@@ -19,11 +20,14 @@ const PromptList = ({ folderName, onPromptsChange }) => {
   };
 
   const handleDelete = (alias) => {
+    if (!window.confirm(`¿Eliminar el prompt "${alias}"?`)) return;
+
     const deleted = deletePromptFromFolder(folderName, alias);
     if (deleted) {
       if (editingPrompt?.alias === alias) {
         setEditingPrompt(null);
       }
+      setStatus(`Prompt "${alias}" eliminado.`);
       refreshPrompts();
     }
   };
@@ -54,16 +58,20 @@ const PromptList = ({ folderName, onPromptsChange }) => {
         <div className="my-4">
           <h4>Editando: {editingPrompt.alias}</h4>
           <NewPromptForm
+            key={editingPrompt.alias}
             selectedFolder={folderName}
             editingPrompt={editingPrompt}
             onSaved={() => {
               setEditingPrompt(null);
               refreshPrompts();
+              setStatus("Prompt actualizado correctamente.");
             }}
             onCancelEdit={() => setEditingPrompt(null)}
           />
         </div>
       )}
+
+      {status && <p role="status">{status}</p>}
 
       {prompts.length === 0 ? (
         <p>No hay prompts en esta carpeta todavía.</p>
